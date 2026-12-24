@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>금부엉이 로또</title>
+<meta name="description" content="해바라기 추첨통에서 로또 번호를 뽑고, 당첨까지 확인하세요.">
+<meta name="theme-color" content="#0f4a30">
+<meta property="og:type" content="website">
+<meta property="og:title" content="금부엉이 로또">
+<meta property="og:description" content="해바라기 추첨통에서 로또 번호를 뽑고, 당첨까지 확인하세요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='82' font-size='80'%3E%F0%9F%A6%89%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --field:#0f4a30; --deep:#07301f; --leaf:#2f7d4a;
+  --petal:#ffc526; --petal-d:#ee9f12; --seed:#4a2a12;
+  --ink:#14241b; --sub:#54655b; --line:#d9e2db; --paper:#fff; --mist:#f1f6f1;
+  --red:#c42b2b;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+  color:var(--ink);background:var(--field);line-height:1.5;min-height:100vh;word-break:keep-all;font-size:16px;overflow-x:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #1769e0;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px;position:relative;z-index:1}
+.field{position:fixed;inset:auto 0 0 0;height:min(46vh,380px);width:100%;z-index:0;pointer-events:none}
+
+header{color:#fff;padding:18px 0 12px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.next{font-size:15px;color:#d5e8db}
+.tabs{display:flex;background:var(--deep);border-radius:12px;padding:4px;width:100%}
+.tabs button{flex:1;min-height:44px;padding:0 22px;border-radius:9px;color:#d5e8db;font-weight:600;white-space:nowrap}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.kakao{background:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.kakao a{font-weight:700;color:var(--field);white-space:nowrap;padding:8px 0}
+
+.stage{position:relative;max-width:380px;margin:0 auto}
+.stage svg{display:block;width:100%;height:auto}
+#drum{position:absolute;left:29.45%;top:39.1%;width:41.1%;aspect-ratio:1;border-radius:50%}
+.lid{transform-origin:180px 60px;transform:scaleY(0)}
+.pupil{transition:transform .3s}
+.drawing .pupil{transform:translateY(4px)}
+.blink .lid{animation:blink .32s}
+@keyframes blink{50%{transform:scaleY(1)}}
+.drawing #owl{animation:bob .5s infinite alternate ease-in-out}
+@keyframes bob{to{transform:translateY(-3px)}}
+
+.tray{display:flex;justify-content:center;gap:8px;height:50px;margin:2px auto 14px;position:relative}
+.slot{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.24)}
+.ball{--s:38px;width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;flex:none;
+  font-weight:700;font-size:calc(var(--s)*.45);font-variant-numeric:tabular-nums;color:#1a1a1a;letter-spacing:-.02em}
+.slot .ball{--s:46px}
+.b1{background:#fbc400}.b2{background:#69c8f2}.b3{background:#ff7f7f}.b4{background:#b9bec1}.b5{background:#b0d840}
+.roll{animation:roll .62s cubic-bezier(.3,.7,.35,1.15)}
+@keyframes roll{from{transform:translate(var(--dx),-120px) rotate(-420deg) scale(.4)}55%{transform:translate(calc(var(--dx)*.75),0) rotate(-260deg) scale(1)}to{transform:none}}
+
+.panel{background:var(--paper);border-radius:18px;padding:18px;margin-bottom:14px}
+h2{font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.35}
+.amount{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.step{width:52px;height:52px;border-radius:50%;background:var(--mist);font-size:28px;line-height:1;font-weight:500;flex:none}
+.step:disabled{opacity:.35}
+.amount output{text-align:center;font-variant-numeric:tabular-nums;display:block}
+.amount b{display:block;font-size:32px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
+.amount span{color:var(--sub)}
+input[type=range]{width:100%;height:36px;accent-color:var(--leaf);display:block;margin:6px 0}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.quick button{min-height:44px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;font-size:15px}
+.quick button[aria-pressed=true]{border-color:var(--leaf);background:#e5f3e8}
+.go{width:100%;min-height:60px;border-radius:14px;background:var(--petal);font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:14px}
+.go:active{background:var(--petal-d)}
+.go:disabled{background:var(--line);color:var(--sub)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--leaf)}
+.err{color:var(--red);font-weight:600;margin-top:10px}
+
+.fold{width:100%;display:flex;justify-content:space-between;gap:12px;align-items:center;text-align:left;min-height:44px}
+.fold i{flex:none;width:11px;height:11px;border:solid var(--sub);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:0 4px 6px 0}
+.fold[aria-expanded=true] i{transform:rotate(225deg);margin:6px 4px 0 0}
+.sum{color:var(--sub);font-size:15px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--mist);padding:4px;border-radius:12px;margin:12px 0}
+.seg button{min-height:44px;border-radius:9px;font-weight:600;color:var(--sub)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px var(--leaf)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:0 auto}
+.grid button{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.grid button.fix{border:3px solid var(--ink);font-weight:800}
+.grid button.exc{background:#e9ecea;color:#69756e;text-decoration:line-through;text-decoration-thickness:2px;border-color:#e9ecea}
+.link{font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px;color:var(--ink)}
+
+.modes{display:grid;gap:8px;margin:12px 0 4px}
+.modes button{text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px}
+.modes button[aria-pressed=true]{border-color:var(--leaf);background:#e5f3e8;box-shadow:inset 0 0 0 1px var(--leaf)}
+.modes b{display:block;font-weight:700}.modes span{color:var(--sub);font-size:14px}
+.check.top{align-items:flex-start;padding:8px 0}.check.top input{margin-top:2px;flex:none}.check small{display:block;color:var(--sub);font-size:14px}
+.fine{font-size:13px;color:var(--sub);border-top:1.5px solid var(--line);margin-top:10px;padding-top:10px}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:12px;grid-auto-flow:column;grid-template-rows:repeat(23,auto)}
+.bar{display:flex;align-items:center;gap:7px;font-size:14px;font-variant-numeric:tabular-nums}
+.bar .ball{--s:28px}.bar .t{flex:1;min-width:0;height:10px;background:var(--mist);border-radius:5px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--leaf);border-radius:5px}
+.bar em{font-style:normal;min-width:36px;white-space:nowrap;text-align:right}
+.slip{border-top:1.5px solid var(--line);padding:10px 0}
+.slip:first-child{border-top:0}
+.line{display:flex;align-items:center;gap:6px;min-height:46px}
+.line>b{width:20px;color:var(--sub);font-weight:700;flex:none}
+.line .balls{display:flex;gap:5px;flex:1}
+.line em{font-style:normal;font-weight:800;color:var(--field);white-space:nowrap;font-size:15px;min-width:28px;text-align:right}
+.miss{background:var(--mist);color:#5f6d65;font-weight:500}
+.win{background:#fff4cf;border-radius:10px;margin:2px -8px;padding:0 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{min-height:50px;border-radius:12px;font-weight:700;border:1.5px solid var(--line);background:#fff;padding:0 10px}
+.btn.main{background:var(--field);border-color:var(--field);color:#fff}
+.btn.gold{background:var(--petal);border-color:var(--petal)}
+.btn.wide{grid-column:1/-1}
+.btn:disabled{background:var(--mist);border-color:var(--mist);color:var(--sub)}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.muted{color:var(--sub);font-size:15px}
+.winrow{display:flex;align-items:center;gap:5px;margin:12px 0 6px;flex-wrap:nowrap}
+.winrow .plus{font-weight:700;color:var(--sub)}
+.verdict{background:var(--mist);border-radius:12px;padding:14px;margin-top:12px}
+.verdict.good{background:var(--petal)}
+.verdict strong{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.verdict p{font-size:15px;margin-top:4px}
+.manual{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.manual label{font-size:13px;color:var(--sub);text-align:center}
+.manual input{width:100%;height:46px;text-align:center;border:1.5px solid #9fb0a5;border-radius:9px;font-weight:700;font-size:16px;padding:0;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px;z-index:20;width:max-content;max-width:calc(100% - 32px);display:flex;gap:16px;align-items:center;font-weight:600}
+.toast button{color:var(--petal);font-weight:800;white-space:nowrap;min-height:32px}
+footer{color:#d5e8db;font-size:14px;padding:8px 0 calc(150px + env(safe-area-inset-bottom));text-align:center}
+.petal{position:fixed;top:-30px;width:14px;height:26px;background:var(--petal);border-radius:100% 0 100% 0;z-index:15;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--x),108vh) rotate(var(--r))}}
+@media(max-width:360px){.ball{--s:34px}.line .balls{gap:3px}.slot,.slot .ball{--s:42px;width:42px;height:42px}}
+@media(min-width:900px){
+  .tabs{width:auto}
+  .cols{display:grid;grid-template-columns:400px 1fr;gap:28px;align-items:start}
+  .narrow{max-width:640px;margin:0 auto}
+  h1{font-size:30px}
+  .stage{max-width:400px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="field" id="fieldArt" viewBox="0 0 1200 380" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+<div class="wrap">
+  <header>
+    <div><h1>금부엉이 로또</h1><p class="next" id="next"></p></div>
+    <div class="tabs" role="tablist" aria-label="화면 선택">
+      <button role="tab" id="t-draw" aria-controls="v-draw" aria-selected="true">번호 뽑기</button>
+      <button role="tab" id="t-mine" aria-controls="v-mine" aria-selected="false">당첨 확인</button>
+    </div>
+  </header>
+  <div class="kakao" id="kakao" hidden><span>카톡 안에서는 공유가 안 될 수 있어요.</span><a id="kakaoOut" href="#">브라우저로 열기</a></div>
+
+  <main>
+  <section id="v-draw" role="tabpanel" aria-labelledby="t-draw">
+    <div class="cols">
+      <div>
+        <div class="stage" id="stage">
+          <svg viewBox="0 0 360 340" id="flowerArt" role="img" aria-label="해바라기 추첨통 위에 앉은 금부엉이"></svg>
+          <canvas id="drum" aria-hidden="true"></canvas>
+        </div>
+        <div class="tray" id="tray" aria-hidden="true"></div>
+        <div class="panel">
+          <div class="amount">
+            <button class="step" id="minus" aria-label="한 줄 줄이기">−</button>
+            <output for="range"><b id="won"></b><span id="cnt"></span></output>
+            <button class="step" id="plus" aria-label="한 줄 늘리기">+</button>
+          </div>
+          <input type="range" id="range" min="1" max="100" aria-label="뽑을 줄 수">
+          <div class="quick" id="quick"></div>
+          <button class="go" id="go"></button>
+          <p class="err" id="err" role="alert" hidden></p>
+          <label class="check"><input type="checkbox" id="anim"> 공 굴러 나오는 효과 보기</label>
+        </div>
+      </div>
+      <div>
+        <div class="panel" id="result" hidden></div>
+        <div class="panel">
+          <h2>뽑는 방식</h2>
+          <div class="modes" id="ways">
+            <button data-w="even"><b>완전 랜덤</b><span>45개 번호가 모두 똑같이 나와요</span></button>
+            <button data-w="hot"><b>자주 나온 번호 위주</b><span>역대 당첨번호에 많이 나온 번호를 더 자주 뽑아요</span></button>
+            <button data-w="cold"><b>적게 나온 번호 위주</b><span>역대 당첨번호에 적게 나온 번호를 더 자주 뽑아요</span></button>
+          </div>
+          <label class="check top"><input type="checkbox" id="avoid"><span>인기 조합 피하기<small>31 이하 번호로만 된 줄, 연속 번호 4개 이상, 용지에서 일직선이나 대각선이 되는 줄을 빼요</small></span></label>
+          <p class="fine">어떤 방식으로 뽑아도 당첨 확률은 그대로예요. 재미로 골라 주세요.</p>
+        </div>
+        <div class="panel">
+          <button class="fold" id="fold" aria-expanded="false" aria-controls="pick"><span><h2>고정수, 제외수</h2><span class="sum" id="sum"></span></span><i></i></button>
+          <div id="pick" hidden>
+            <div class="seg"><button id="mFix" aria-pressed="true">고정수 고르기</button><button id="mExc" aria-pressed="false">제외수 고르기</button></div>
+            <p class="muted" id="modeHelp" style="margin-bottom:12px"></p>
+            <div class="grid" id="grid"></div>
+            <div style="text-align:center;margin-top:8px"><button class="link" id="clear">모두 지우기</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <button class="fold" id="sfold" aria-expanded="false" aria-controls="stats"><span><h2>역대 번호 통계</h2><span class="sum" id="ssum"></span></span><i></i></button>
+          <div id="stats" hidden>
+            <div class="seg" id="span"><button data-s="0">전체 회차</button><button data-s="50">최근 50회</button></div>
+            <div class="seg" id="sort" style="margin-top:0"><button data-o="num">번호 순서</button><button data-o="cnt">많이 나온 순서</button></div>
+            <div class="bars" id="bars"></div>
+            <p class="fine">보너스 번호는 빼고 셌어요. 지난 기록은 다음 추첨에 영향을 주지 않아서, 당첨 확률은 그대로예요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="v-mine" role="tabpanel" aria-labelledby="t-mine" hidden><div class="narrow">
+    <div class="panel" id="latest"></div>
+    <div id="rounds"></div>
+  </div></section>
+  </main>
+  <footer>어떤 번호를 어떻게 뽑아도 1등 확률은 한 줄에 약 814만분의 1로 같아요.<br>1인당 한 회차 구매 한도는 10만원이에요.</footer>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PRICE=1000,MAX=100,DAY=864e5,LABEL="ABCDE";
+const won=n=>n.toLocaleString("ko-KR")+"원";
+const color=n=>n<=10?1:n<=20?2:n<=30?3:n<=40?4:5;
+const ball=(n,c="")=>`<span class="ball ${c||"b"+color(n)}">${n}</span>`;
+const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* ---------- 저장 (이 기기 안에만) ---------- */
+const mem={};
+const load=(k,d)=>{try{const v=localStorage.getItem("owl-lotto:"+k);return v?JSON.parse(v):d}catch{return k in mem?mem[k]:d}};
+const save=(k,v)=>{mem[k]=v;try{localStorage.setItem("owl-lotto:"+k,JSON.stringify(v));return true}catch{return false}};
+const isNums=(a,len)=>Array.isArray(a)&&a.length===len&&new Set(a).size===len&&a.every(n=>Number.isInteger(n)&&n>=1&&n<=45);
+
+/* ---------- 회차 계산: 1회 = 2002-12-07(토), 판매 마감 20:00, 추첨 20:35 (한국시간) ---------- */
+const satUTC=r=>Date.UTC(2002,11,7)+(r-1)*7*DAY;
+const closeAt=r=>satUTC(r)+11*36e5, drawAt=r=>satUTC(r)+11.6*36e5;
+const nextRound=(now=Date.now())=>{let r=Math.floor((now-satUTC(1))/(7*DAY))+1;while(closeAt(r)<=now)r++;return r};
+const lastDrawn=(now=Date.now())=>{let r=nextRound(now);while(drawAt(r)>now)r--;return r};
+const dateText=r=>{const d=new Date(satUTC(r));return `${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`};
+
+/* ---------- 추첨 ---------- */
+function rnd(n){const lim=Math.floor(2**32/n)*n,b=new Uint32Array(1);do crypto.getRandomValues(b);while(b[0]>=lim);return b[0]%n}
+function comb(n,k){let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)}
+/* 많이 고르는 조합: 전부 31 이하 / 연속 4개 이상 / 7칸 용지에서 일직선·대각선(간격이 모두 같은 줄) */
+function popular(a){
+  if(a[5]<=31)return true;
+  let run=1,same=true;
+  for(let i=1;i<6;i++){run=a[i]===a[i-1]+1?run+1:1;if(run>=4)return true;if(a[i]-a[i-1]!==a[1]-a[0])same=false}
+  return same;
+}
+const asc=(a,b)=>a-b;
+const poolOf=(fix,exc)=>{const p=[];for(let n=45;n;n--)if(!fix.includes(n)&&!exc.includes(n))p.push(n);return p};
+/* 만들 수 있는 서로 다른 줄 수 (max까지만 셈) */
+function capacity(fix,exc,avoid,max){
+  const pool=poolOf(fix,exc),need=6-fix.length;
+  if(pool.length<need)return 0;
+  if(!avoid)return Math.min(max,comb(pool.length,need));
+  if(Math.max(...fix,...pool)<=31)return 0;
+  const f=[...fix].sort(asc);if(f.some((n,i)=>f[i+3]===n+3))return 0;
+  let c=0;
+  (function go(i,got){
+    if(got.length===need){if(!popular([...fix,...got].sort(asc)))c++;return}
+    for(let j=i;j<=pool.length-(need-got.length)&&c<max;j++)go(j+1,[...got,pool[j]]);
+  })(0,[]);
+  return c;
+}
+function weights(way){
+  if(way==="even")return null;
+  const c=counts(0),v=c.slice(1),lo=Math.min(...v),hi=Math.max(...v);
+  return c.map(x=>{const t=hi>lo?(x-lo)/(hi-lo):.5;return 10+Math.round(30*(way==="hot"?t:1-t))});  // 가장 센 번호가 4배
+}
+function drawLines(count,fix,exc,way="even",avoid=false){
+  const pool=poolOf(fix,exc),need=6-fix.length,w=weights(way),seen=new Set(),out=[];
+  while(out.length<count){
+    const p=pool.slice(),got=[];
+    for(let i=0;i<need;i++){
+      let k;
+      if(w){let x=rnd(p.reduce((t,n)=>t+w[n],0));k=0;while(x>=w[p[k]])x-=w[p[k++]]}else k=rnd(p.length);
+      got.push(p.splice(k,1)[0]);
+    }
+    const order=[...fix,...got],nums=order.slice().sort(asc),key=nums.join();
+    if(!seen.has(key)&&!(avoid&&popular(nums))){seen.add(key);out.push({nums,order})}
+  }
+  return out;
+}
+/* ---------- 역대 당첨번호 (한 글자 = 번호 하나, 회차마다 6글자) ---------- */
+const BASE="-:@DHK,08<CM.368>B1>ABKM3;@KLM12=>KM%,3<=K+6<EHJ%'34GJ,<ADLO$*GHLM%.8<JP9:<HIM%)/BDK&'3ABH)*;HIK&',4CH&/06CF)AIJKN-157:A)/45BC'()+4J(045DM*+>@GN%'8=NO'(*57<$7=?HN,5:<FH$(0EJK+47FGO*,5:?F)16<EO'*CDKL,=FHKM%&.=HN$-:=?K*>ADFH349AHN)*028N*056<=07:FIN4568:C)BFIJO&.8AIP$-7>DF+02:BI14=BGP)-5=HI'*36DK%-/29O%&.3=O%'237@*+1CDJ$+8>GJ48BHKO-1ABDH*-3<@O-;<DKO)@GJLP%+<GJM126AIN&+2>@F&7:GIK1258=G'<DGKN%&*49;&*-2GI-/23=J(+126J(69<?N(,/3@L%'.4=>&/5CKN)245FK%(;CEO$&29<H%5@CNO-0<@DF&/;>AC45;<=A(*.07D$%&1>M)-246E3:>EMP)+0:BG%/HJLP'/3:EN$47;AL'=?@DK47@FIO$8;=@M&1;DFG)9;GIO(CEKLP+4>BEN$&+89B)*127G),3:;C$&->@H$*.:HM$&4CFP49;=FK(12>AP4CDEMO+-7ELP'-/9;D$'(),B*59:@O$(EGMO*79:@N*5BDGK=@ADLM',?DGP.16=?L$%),<?%'<BEH(-9EGO&'-469&.0148')-.CH/?AEIN$.34GK*45?AP'3:<@M%+CDFG*79>KN&(-@CN/AEGHP6:<?IM*6;>MP+-.128&4:ELP'*25:=&/7:BF)19?FJ%3AGLM*,7<GJ-.>?HJ,.27?N&0456?+/@BMN/3AEKO=>?MNP'24=GH%&07>O%6>FLM')08KM8<DEFG%.8ELM%5<?HJ$%-056$(0=@E&+./0G)68FKP367CDL(5?AMP6=ADFJ',058E$5ALMN&*+EJL9EGKMP$(8<IL*.=?@O),-.JL(0569M,/>GJP;>?AGJ&-BKMN3>FHNP%.02BM'3<@EF'68;=L&,;ADE0159FJ6=?BDG'4ACDE$-03HN$(./5:(,4<JN%278@E18:CKP02>@EK%5;EKM$%)37D$%'+6I'-168P$%+5@I6;>ABE+1CFHP+15ABO();<CH'+.5HP)15=GJ27:=JO*-69FKFGHLOP*/3EMP/67<LP189<AG()0147&.;IJO/1>DJO$&.;AC&/1FKP$&8@FH$%&27<&.1BCH1<BEKO%*57;D-69:<H/047DL./58BI%&'(7;(*7<?H%&*2NO*34DGK37>DFJ$+15@O'.7=FH(.68EN%7DFHK(*?@JN$&57=>'6=>AM(.06BG%)+189'(239M4<FGJO'(,.:I(.1@CD(-6BOP+,-/;O')04?K089;=H89=>BH$'+0HJ$.48;O%'2?BE.2;JLO)-3KLN%3;>?F'678CE%/46?M03<GHI,.>BCI058:=J/2?GJK&+4:IP&+>BLO6:AHNP)*6<?I1:=BJP+6<BEG$(67;A$();>M'.18:N)0>BCH1>ABIK'(1FMP*/2;HK).35BN,/;<@B$>?CHK,3>GLO(,EHIJ&',.9M*+;EGL&-6;CP(57GMN(,/78=&+,>@K*,/>JN$+;BEO012=FJ167FIK'28DJL-/02<@&.HJLN*3BGHI-.:;GH$&')1L%(-5BC)+5BIP%*2;AP0DHKLP$26KMO)/;>FH$/4?FL&1DHIM+05CJP&*+57M45BCDE$,48@D)-4AHI$'/35I&+2>AP).67?C(,>@HK$&7<GP*,-/=I*.0DHN067CIM%14AIP'-3=DL*+58:J'5:AEL(28:<P1246HP$%(.5G$(6?EL'/;>?C%&()/7,4EFNP246EIL$0DFNP-.8>BJ&-.9GJ%467EP(+9?DM36:<LP/578<E,5@CIN-12CGM%'8<DG*47COP3:<DGJ)/04CO$),34?,46AFM&'3467',1=BO34EGMP(1>AJN028@JN(,3:=P&(7EFO$(15CH%0EIMP)+18AH5;=@EI$+6EJN$01DEN$-4@BN$%2?EP27:@JM(019OP&+0>CM&147;B(017;<$+5;@D(<>@EG(347=L.369@G16GNOP(+@AFO%+1<@P-158GH$,-/8K$-67;K'3:<FK(-3;>F%&9>AK./18CI%(*13K(28<=A(/6=>O&9<@CO.8;AJP47FGLN35;MOP*,2=>M+.13582=HMNP.024<E'+6<>P$.0;?K)9@HNP(9@BEJ)-9BFK$%+4=H$(-/37-29;>M'2?DHK.9;CGI*/68@C'*-6BK$=BEKN$+,4@C*357:=34?HJK-.59?J$&*+;M,3?KLN$079<?.27=BF57BEKP/049<D-27:MO$%,46M,8>ELN)/5BIN(,269G-19;?H(78;DK$%-<=O*/8;>G)*03;<,789AH),8BCK$&5CKL.19FHJ'*JLMP%,2:EK%129:O*47=AK()+.9='(179N.02=?E%.01?A',-@BE).=>?O+268EO$4>?@K-.=BEO+-1>DI'45>JN)*2;?A/369HK&:?EJM$&35AE59<BIP%&(.>J6:@DFN&07;DH+3=AIP,179DE.3@ILO)/7=@I47ABHK-9?EGO$:?AEF<>@GIK')-67O.0:FNP078AJP$./1=F%*+,4D&*0>KL&-7=FN)168:B/27;AI+-5ACE/;DIKM0<>EIL'67=AF$*/5:>+-5:>K',-CGK')-1<K+.?ANP.5=BHK&7;CHP:@BDEO)/2EMO$+.09I'-0:CO%/14;K+02?HN'89EHI-37JLM)0@HJL3<=BGN+079:G'05BDP$,138@,/02HI1<@CDP5@AHJN+:<>FO&(-4AB&':@KL$-3;<F/269?E$&>?CP49=>GJ$%:<IK'+<>HL%+4ABI%'+27>%*=@KN+4FGJM9>BFHK79=DGH(*+2AN'09>EO'07@GL67:;NO01;CJL(7:>FK&'/7;E$'-4BM)9?CEK$(>AEG)19=NO*79<IK),.9;A/0CDKL(>BEFN/<@FMN/@CDJK&*1:=M'(,0=>(+8:>D$27=FM%./2:H%+:LNO$,/?GL1:ACEI)+03AN'9>?IK&*5@CG'(01HL$'HIKP-.@ILP.:=@JO*147FJ$/9CDM(4<BJK57;>BM3:>@DL$(,8>F34:;@O,124BD-;=@HI./125J*+5CHN/:=AGN)-5BCE&69BMN&/02EG+0=?CE()6=LP05=BEO(48<GO';<>EF+47>HN)*29EJ$/08CP@BFIKO$*17EH&)7;>O$-7CFK%*4?@J014CLM.48;=G/7:?AO'7=?FK/26=KN./<COP$'7:@P(*5HMP'.047B(-34BC16<=>E'-5>KP'()<=N$-23CL$&47BO&)0:;F$/=>@D.58=IN&05DHP%'7EFN1236<N%+7ADE-.2<FL349BEH(/1CEM(*79HM(*,.CF&(17MO%/1DKL+4>DKO*5AJKL)*-3IL%*/28E18@BCH%+29<L)+?DIJ7AGILP+01AIJ%()0?O,-0;DI%+0<?H+;?FIK&'/1<N+-:;FN'/;DIP(/4@EF(.1>@G%36BEF019>AI%6<=>N%)58DE$%*,-I$()17J+1:GIJ'+56JO'+>EJK157:?G%9>DGH),56<D*+.3LO+8<JKO-456:>(05:KP'(./;>+3<AMN)+0AFK%34CJP$%)36M,238?E*0AJLP$*6=>F&)*78J01=DKN%,9<BP$*/2:M6?BINO+48;>B$%':BE258CFO,/67JL'-./7>.0<=@D)*237B&39HIO*59;BE)29:<C1258=F.58GHN+45;JP2;BCDK(04:?G$'3=KL%,;LNP(38:;A06?HIN&89DLM&'*.BL./3=@O&02KLO()=>IJ38=BGN*HIJKO&*13BK-16JKN+6<?CG*56>@M',:DJO%&/7>I(),.2H&(+6IM-7DGLO().4IO%').4?24<HMN/12;>C*+7@DI.5=>KL*,-0BF+8?BGP*-4@DO,-1<>B$+.25P$+4EJP/2;GLO'()/<H&(*1=E'-6@CM8;>@NO4:>FIN)07>?K$.24<J)*/?IK*/2;<N$+-0?M(29:EF*46AGI;<DEIJ2>DFNP&.12CG$).?EM*27<DN'5=DEI$*35EI%(+.DJ&.08DH'(+38@.:?@AO&-13GI&03;=@-?BDLO$'+:DM$)49?P&')-?A%/6;JO%-36EP-5AGJO&',;<D.2;FHP47ABDP%(256:$*9DHK%*>DLO%)03@A%.6<?C'.7:CJ'+067N$/@EGH$?FLNO/18AJN7ADFGO%+DFHL)*68LN$.8:EO*+-68B&)-AEH.48=GP'-1259%*0<MP%'(4>C.;CDFK)3HILP(-0>HL%.458>025;>L:>?IMN*9@DEF'+,346(8>EOP+-0GHK268ELO-258EL$%&,/:&/DGMP*,/1:?&-09BC/1;=EP$%26;G&'37?O'37DKN%46;HL%+4;@B01=?AG-135>?)*.4DO(,/AJN,DGKMN-9>BMN'*.;MP$&/8=L&+3CEN*9;BEG$&+/MN,AEFJL(27BEM*>@AIO(*.3LP$,/:JN)-458@().18L+/68BF/25?EM./@DIM+,58?K)/48EH)8FGHL)/6;EL2468>P.356;J)5BEIP1234IP&-:;BJ')2<=D/237;A()03>?%-.6FJ%)*/6P&+6>AL%-/BDM%*6<@G-28FIN)*56AI&-0=EI$8=GKL(9BCJP%-19CG/4:EMP$'-/?P4<?HNO-./5;M(,1=AN$-0=CG&/05BC17:BHI)-5<EF28BCLN).24:K(-08JN+.68GP$&/13N.AEFMO%8?IMP48<=>G/56@BJ&,/0<N12<?@A3<DIKP-89AFM$/0;@O,57;>G/5;=JK*,;@EI+28BDI03;<DG(./@DO'*0@BJ'(BFNP()35HI&-36BJ016=KN/5AJLM)+5FMN,-0?IP$,.1=?%<?ADP,14DGI&,./06%'.?@N(.1ADI1=CGJM68ADEM*+02DP$3@DKP(5ALNP/3=?AM$%39IJ(04@EJ37;?GJ159=BO.4?ADF%+:=>O7<BCGN+246NO-;KLNO)-3?EI,0CIJN+9FIJL'+5<>C.4689<-EIKMN38?FJN&*-0<G&29CDP,2@EHJ1469;K/4?LNO%)7>HJ8<ACKM%)/=AE%'ACDN&(/0DJ$26:?M69AEJO(38=EM(459:N%).3<B$'-12F*46:;P'57=>C5EJNOP,5CDHO'1:?HP$&;>JP6:?HMP+14>GP&*/BEI&0@IJM$'15@H,0?BJL',45=M$24:<L6CHKLN3=BIJL(/<=IP)*/9=G58?FHM+678DJ*035FI(57:AE*6:;GJ%2389?%)+=NP&'3>IK%(1?BC8>@IKO&389:O*;@AEF$.4>FJ'(/1CM(+589I)138>H36;DMO%).09H)89CFG$&:;>N*./BDI,145MO%&=DEN(*/9?L%)04>N&45:GL&.EMNO0;CEJM-357<B'29ILN&'-7?O*,/26:+8<IJO12:<FN$)2GHI:>@BGP$&ADGJ'-7CIO*.045@%-09@K'+-3BG'.?JMP&279;L/1<>JK-/5FMN$+0GOP%036CD,-2ADH,56AEK&+47>F05ABIL18FGKO&'29?K%/ABJN'/9;DL*,9>HM$,=?AL',:=@D-.78<L'2;FGK%,-3FH$12;KL%5;ACP.7@BDM$5?BEN)/6:EM)8GIJN%0<?@G$8<@EH$)0HIK%(/1;J&,-@KP,.38?G%)458=&)4:HJ9=BHLM$%.3JO*+,49;'/1<FH%,-19O$*2CEM*.38>D&03:;F>GHLNP(*078O0:=BFN&-:FGH48:AEO*-3?LM%'2:@I%07ABL458>@D%'<=GH05<BDO/7=DOP)135;M$&+;>F$'0@IJ).2;CJ'*13;O0457MP$&,15?%+69CM)-/17M4<DFIP$'@JNP*2AHJO+05;>@+.234H+.368<,.ABLO2:@EKO,/2<EG$,/=FI(.57FP89=EGL&.15=>1:BDHK2=?ELM/59:AE&68<HP$'04EJ/>@ILP/24;@P().@MP-135@F,579IO+,7<@D(/0BCL13>FJP(*/05F/ACHJL%(.4;@)*9CFG$)/6GM&.27FO=BCDIK,1EFLM%(9CEP%129>D*3;>HO%&)6GJ+3=@BG)*,.45(12:EN&(/9=B/47=?G)1268L*3<@FG%7DKMO)/48CJ&(078H)/BFIN8=ACDF(4=>FI9=@AEP16>?AP'*/19D07;CGP+06>KP.:<ACK*-9<EK&-;DIP';>FHP7BCKLP&)9:;I&),59F&56:CP).368C*-6:?D'*6=DF$-59?B&)19AL$%.8AF357:CN)5?ACI$)7>?L$:;FOP&*,DGH'+4AKN)-.1GI'+5;HP03:BGO$,3:;I8=>CEM&*129I+/0@DM'*45IO.3<>FG0158EO.89AJO'5BHMN/68@KP)7:;?A*56=DP-49AFN)*29=K+1?@EK$/36:N1DEFHK/38;LN&7?IKN4=@ABN)*0?GM019=HI-/@BKO$*8AFI)3EHJK$&'@MP)1ABKL*6=HJO-/06DK&*.79L&0ADNP37=GMO.078CO-36CDI*/:CEG234<AB&',ADG.0123P$,/07P%6=BIL);BCIO&)8AEF068;EF&+4ADE)1<DKO'(,.HK-2;ABH$(+3?D(-.4?E268<>?$%)1>I)*6?EL017?@E&*,06;$)068D8DFIMO',/2DP1367@E(/2AHK*-9@BI*./8=F%+?AHL-34>?G&'/2=E%.BDHO).46KN*.;=>H&)0239+268CG+,5FJP%&,2>@ABCFGH$,-0FO'+9=CI-36>HIABEJLP(*/7<=8<>CHI&,>?IJ*05GJP%/7;EM789<?@%023DN45:<IJ)*>@IP1:<>@M+:BFJK,8;ADH(/;=JM&0?EIM&)*./4*,;KMO$(57AF+.14GJ&')+CM*,.8AF&*236N().>NO&35;KO)/5HKL+-17DL$08<?B'24:>G13:<BH)49?@C%+03:?(0=@HK&'/69>,6@FHI*,6:=P$'./7L-3:GJK),36;?&02;DH&2>DEG+/2@KP$(*=?N=ADIJL3;<ABC$%'37C*,;>FG(/8DHK&)5@FJ+3?ABO$'3:BL$&4=>M-9;>IP)>AGIM%47FHJ$*,4>I:=>FIK(+<BLO(.<>GI-26>AD0268OP&-12:;+-27@B&?BCMP$%2?JP%9<?EN)05?AG'.49CL357CDJ,58>OP+,6<LM')04=?$13ELO;@ABFO/0@EHM&+,9?M'015BI/269;G%*7<HK$26BFN)*.2JN/58@EI-7:EHK%05CIM.09CDG.067BO*03:;N%'-3BL,5;INO$05=EI'(<?CM39:;>?+189MP35>GIM%.3<EF$(5:>?156@KP,6:?DO)/37CL;DGJLN'13:BP";
+const okDraws=t=>typeof t==="string"&&t.length>=BASE.length&&t.length%6===0&&t.startsWith(BASE);
+let draws=load("draws","");if(!okDraws(draws))draws=BASE;
+const known=()=>draws.length/6;
+function counts(recent){const c=Array(46).fill(0);for(const ch of recent?draws.slice(-6*recent):draws)c[ch.charCodeAt(0)-35]++;return c}
+let updating=false;
+async function updateDraws(){
+  const last=lastDrawn();if(updating||known()>=last)return;updating=true;
+  for(const base of ["https://smok95.github.io/lotto/results/","https://raw.githubusercontent.com/smok95/lotto/main/results/"]){
+    try{
+      const q=await fetch(base+"all.json",{cache:"no-cache"});if(!q.ok)continue;
+      const by=new Map((await q.json()).map(d=>[d.draw_no,d.numbers]));
+      let t=draws;for(let r=known()+1;r<=last&&isNums(by.get(r),6);r++)t+=by.get(r).slice().sort(asc).map(n=>String.fromCharCode(35+n)).join("");
+      if(okDraws(t)&&t!==draws){draws=t;save("draws",t);renderStats();break}
+    }catch{}
+  }
+  updating=false;
+}
+const view={span:0,sort:"num"};
+function renderStats(){
+  $("ssum").textContent=`1회부터 ${known()}회까지`;
+  if($("stats").hidden)return;
+  const c=counts(view.span),hi=Math.max(...c),l=Array.from({length:45},(_,i)=>i+1);
+  if(view.sort==="cnt")l.sort((a,b)=>c[b]-c[a]||a-b);
+  $("bars").innerHTML=l.map(n=>`<div class="bar">${ball(n)}<span class="t"><i style="width:${c[n]/hi*100}%"></i></span><em>${c[n]}번</em></div>`).join("");
+  for(const b of $("span").children)b.setAttribute("aria-pressed",+b.dataset.s===view.span);
+  for(const b of $("sort").children)b.setAttribute("aria-pressed",b.dataset.o===view.sort);
+}
+function rankOf(nums,res){
+  const m=nums.filter(n=>res.numbers.includes(n)).length;
+  return m===6?1:m===5?(nums.includes(res.bonus)?2:3):m===4?4:m===3?5:0;
+}
+
+/* ---------- 그림 ---------- */
+function petals(cx,cy,r0,r1,w,n,fill,off=0){let s="";for(let i=0;i<n;i++){s+=`<path d="M0 ${-r0}C${-w} ${-(r0+(r1-r0)*.45)} ${-w*.55} ${-(r1-6)} 0 ${-r1}C${w*.55} ${-(r1-6)} ${w} ${-(r0+(r1-r0)*.45)} 0 ${-r0}Z" transform="translate(${cx} ${cy}) rotate(${(i+off)*360/n})" fill="${fill}"/>`}return s}
+function flower(cx,cy,s){return `<g transform="translate(${cx} ${cy}) scale(${s})">${petals(0,0,24,62,13,16,"#ee9f12",.5)}${petals(0,0,24,60,12,16,"#ffc526")}<circle r="29" fill="#4a2a12"/><circle r="20" fill="#6b3f1c"/></g>`}
+function plant(x,y,s,h){return `<path d="M${x} ${y}V${y+h}" stroke="#2f7d4a" stroke-width="${9*s}"/><path d="M${x} ${y+110*s}q${50*s} ${-50*s} ${92*s} ${-14*s}q${-40*s} ${46*s} ${-92*s} ${14*s}M${x} ${y+140*s}q${-50*s} ${-50*s} ${-92*s} ${-14*s}q${40*s} ${46*s} ${92*s} ${14*s}" fill="#2f7d4a"/>`+flower(x,y,s)}
+$("fieldArt").innerHTML=`<path d="M0 230Q300 150 620 215T1200 180V380H0Z" fill="#0b3d27"/>`+
+  [[60,190,1.05],[215,265,.8],[345,300,.62],[470,270,.72],[600,305,.6],[735,268,.74],[860,300,.62],[985,255,.84],[1140,185,1.08]].map(a=>plant(...a,240)).join("");
+const seeds=Array.from({length:30},(_,i)=>{const a=i*Math.PI/15;return `<circle cx="${180+80*Math.cos(a)}" cy="${207+80*Math.sin(a)}" r="3" fill="#8a5426"/>`}).join("");
+const feather=(x,y)=>`<path d="M${x-7} ${y}q7 11 14 0" fill="none" stroke="#b9770f" stroke-width="2.4" stroke-linecap="round"/>`;
+$("flowerArt").innerHTML=
+  petals(180,207,70,130,23,20,"#ee9f12",.5)+petals(180,207,70,126,21,20,"#ffc526")+
+  `<circle cx="180" cy="207" r="87" fill="#4a2a12"/>${seeds}<circle cx="180" cy="207" r="74" fill="#2c1808"/>
+  <g id="owl">
+    <path d="M144 28Q136 12 140 3Q153 9 163 19ZM216 28Q224 12 220 3Q207 9 197 19Z" fill="#c98512"/>
+    <path d="M180 14C215 14 226 38 225 68C224 102 206 124 180 124C154 124 136 102 135 68C134 38 145 14 180 14Z" fill="#f0b42c"/>
+    <path d="M180 74C198 74 206 86 204 99C201 114 192 121 180 121C168 121 159 114 156 99C154 86 162 74 180 74Z" fill="#ffe59a"/>
+    ${feather(169,91)}${feather(191,91)}${feather(180,99)}${feather(169,107)}${feather(191,107)}
+    <path d="M136 62C126 78 128 102 146 114C153 98 150 76 136 62ZM224 62C234 78 232 102 214 114C207 98 210 76 224 62Z" fill="#c98512"/>
+    <circle cx="162" cy="50" r="21" fill="#ffe59a"/><circle cx="198" cy="50" r="21" fill="#ffe59a"/>
+    <circle cx="162" cy="50" r="14.5" fill="#fff"/><circle cx="198" cy="50" r="14.5" fill="#fff"/>
+    <g class="pupil"><circle cx="163" cy="50" r="9" fill="#2c1808"/><circle cx="197" cy="50" r="9" fill="#2c1808"/><circle cx="166" cy="46.500" r="3" fill="#fff"/><circle cx="200" cy="46.500" r="3" fill="#fff"/></g>
+    <g class="lid" style="transform-origin:180px 35px"><circle cx="162" cy="50" r="15" fill="#f0b42c"/><circle cx="198" cy="50" r="15" fill="#f0b42c"/></g>
+    <path d="M173 59Q180 55 187 59L180 73Z" fill="#e2711d"/>
+    <path d="M160 121v8M166 122v8M172 122v8M188 122v8M194 122v8M200 121v8" stroke="#e2711d" stroke-width="4.500" stroke-linecap="round"/>
+  </g>`;
+
+/* ---------- 추첨통 속 공 ---------- */
+const cv=$("drum"),cx=cv.getContext("2d"),R=74,BR=8.3;
+const fills=["","#fbc400","#69c8f2","#ff7f7f","#b9bec1","#b0d840"];
+let balls=[],stir=false,raf=0,calm=0;
+function fillDrum(skip=[]){balls=[];for(let n=1;n<=45;n++)if(!skip.includes(n)){const a=Math.random()*6.283,d=Math.sqrt(Math.random())*(R-BR);balls.push({n,x:Math.cos(a)*d,y:Math.sin(a)*d,vx:0,vy:0,a:0})}}
+function physics(){
+  for(const b of balls){
+    b.vy+=.22;
+    if(stir){b.vx+=(Math.random()-.5)*1.4;b.vy+=(Math.random()-.5)*1.2;if(b.y>18&&Math.random()<.07){b.vy=-3-Math.random()*3.5;b.vx-=b.x*.03}}
+    b.vx*=.985;b.vy*=.985;b.x+=b.vx;b.y+=b.vy;b.a+=b.vx*.06;
+  }
+  for(let k=0;k<3;k++){
+    for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+      const p=balls[i],q=balls[j],dx=q.x-p.x,dy=q.y-p.y,d2=dx*dx+dy*dy;
+      if(d2<4*BR*BR&&d2>0){const d=Math.sqrt(d2),o=(2*BR-d)/2,ux=dx/d,uy=dy/d;p.x-=ux*o;p.y-=uy*o;q.x+=ux*o;q.y+=uy*o;
+        const v=(q.vx-p.vx)*ux+(q.vy-p.vy)*uy;if(v<0){const im=v*.8;p.vx+=im*ux;p.vy+=im*uy;q.vx-=im*ux;q.vy-=im*uy}}
+    }
+    for(const b of balls){const d=Math.hypot(b.x,b.y);if(d>R-BR){const ux=b.x/d,uy=b.y/d;b.x=ux*(R-BR);b.y=uy*(R-BR);const v=b.vx*ux+b.vy*uy;if(v>0){b.vx-=1.5*v*ux;b.vy-=1.5*v*uy}}}
+  }
+}
+function paint(){
+  const w=cv.clientWidth;if(!w)return;const dpr=Math.min(devicePixelRatio||1,3),px=Math.round(w*dpr);
+  if(cv.width!==px)cv.width=cv.height=px;
+  const s=px/(2*R);cx.setTransform(s,0,0,s,px/2,px/2);cx.clearRect(-R,-R,2*R,2*R);
+  cx.textAlign="center";cx.textBaseline="middle";cx.font="700 8px sans-serif";
+  for(const b of balls){cx.save();cx.translate(b.x,b.y);cx.rotate(b.a);cx.fillStyle=fills[color(b.n)];cx.beginPath();cx.arc(0,0,BR-.3,0,7);cx.fill();cx.fillStyle="#1a1a1a";cx.fillText(b.n,0,.5);cx.restore()}
+}
+function tick(){physics();paint();calm=stir?0:calm+1;raf=calm<140?requestAnimationFrame(tick):0}
+function wake(){calm=0;if(!raf)raf=requestAnimationFrame(tick)}
+function settle(){for(let i=0;i<160;i++)physics();for(const b of balls)b.vx=b.vy=0;paint()}
+
+/* ---------- 설정 ---------- */
+const st=Object.assign({count:5,fix:[],exc:[],anim:true,way:"even",avoid:false},load("settings",{}));
+st.count=Math.min(MAX,Math.max(1,st.count|0||5));
+if(!isNums(st.fix,st.fix?.length)||st.fix.length>5)st.fix=[];
+if(!isNums(st.exc,st.exc?.length)||st.exc.length>39)st.exc=[];
+if(!["even","hot","cold"].includes(st.way))st.way="even";
+let mode="fix",busy=false,skip=null,result=null;
+const QUICK=[5,10,30,50,100];
+$("quick").innerHTML=QUICK.map(n=>`<button data-n="${n}">${n===5?"5천원":n/10+"만원"}</button>`).join("");
+$("grid").innerHTML=Array.from({length:45},(_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join("");
+$("tray").innerHTML='<span class="slot"></span>'.repeat(6);
+
+function limitError(){
+  const c=capacity(st.fix,st.exc,st.avoid,st.count);
+  if(c>=st.count)return "";
+  const why=st.avoid?"고정수, 제외수, 인기 조합 피하기":"고정수와 제외수";
+  return c?`지금 정한 ${why}로는 서로 다른 번호가 ${c}줄까지만 나와요. 줄 수를 줄이거나 조건을 풀어 주세요.`:`지금 정한 ${why}로는 만들 수 있는 번호가 없어요. 조건을 풀어 주세요.`;
+}
+function render(){
+  save("settings",st);
+  $("won").textContent=won(st.count*PRICE);$("cnt").textContent=st.count+"줄";
+  $("range").value=st.count;$("minus").disabled=busy||st.count<=1;$("plus").disabled=busy||st.count>=MAX;$("range").disabled=busy;
+  $("anim").checked=st.anim;$("avoid").checked=st.avoid;$("avoid").disabled=busy;
+  for(const b of $("ways").children){b.setAttribute("aria-pressed",b.dataset.w===st.way);b.disabled=busy}
+  for(const b of $("quick").children){b.setAttribute("aria-pressed",+b.dataset.n===st.count);b.disabled=busy}
+  const e=limitError();$("err").textContent=e;$("err").hidden=!e;
+  $("go").disabled=!!e&&!busy;$("go").textContent=busy?"건너뛰고 결과 보기":`${st.count}줄 뽑기`;
+  $("sum").textContent=(st.fix.length?"고정 "+st.fix.join(", "):"")+(st.fix.length&&st.exc.length?" / ":"")+(st.exc.length?"제외 "+st.exc.join(", "):"")||"정하지 않으면 45개 전체에서 뽑아요";
+  $("mFix").setAttribute("aria-pressed",mode==="fix");$("mExc").setAttribute("aria-pressed",mode==="exc");
+  $("modeHelp").textContent=mode==="fix"?"모든 줄에 꼭 들어갈 번호예요. 5개까지 고를 수 있어요.":"절대 나오지 않을 번호예요.";
+  for(const b of $("grid").children){const n=+b.dataset.n,f=st.fix.includes(n),x=st.exc.includes(n);
+    b.className=f?"fix b"+color(n):x?"exc":"";b.setAttribute("aria-label",n+(f?" 고정":x?" 제외":""));b.disabled=busy}
+  $("clear").hidden=!st.fix.length&&!st.exc.length;$("clear").disabled=busy;
+}
+const setCount=n=>{st.count=Math.min(MAX,Math.max(1,n));render()};
+$("minus").onclick=()=>setCount(st.count-1);$("plus").onclick=()=>setCount(st.count+1);
+$("range").oninput=e=>setCount(+e.target.value);
+$("quick").onclick=e=>{if(e.target.dataset.n)setCount(+e.target.dataset.n)};
+$("anim").onchange=e=>{st.anim=e.target.checked;render()};
+$("avoid").onchange=e=>{st.avoid=e.target.checked;render()};
+$("ways").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.way=b.dataset.w;render();if(st.way!=="even")updateDraws()};
+$("sfold").onclick=()=>{const o=$("stats").hidden;$("stats").hidden=!o;$("sfold").setAttribute("aria-expanded",o);renderStats();if(o)updateDraws()};
+$("span").onclick=e=>{if(e.target.dataset.s){view.span=+e.target.dataset.s;renderStats()}};
+$("sort").onclick=e=>{if(e.target.dataset.o){view.sort=e.target.dataset.o;renderStats()}};
+$("fold").onclick=()=>{const o=$("pick").hidden;$("pick").hidden=!o;$("fold").setAttribute("aria-expanded",o)};
+$("mFix").onclick=()=>{mode="fix";render()};$("mExc").onclick=()=>{mode="exc";render()};
+$("clear").onclick=()=>{st.fix=[];st.exc=[];render()};
+$("grid").onclick=e=>{
+  const n=+e.target.dataset.n;if(!n)return;
+  const on=st[mode].includes(n);
+  if(!on&&mode==="fix"&&st.fix.length>=5)return toast("고정수는 5개까지 고를 수 있어요");
+  if(!on&&mode==="exc"&&st.exc.length>=39)return toast("제외수는 39개까지 고를 수 있어요");
+  st.fix=st.fix.filter(x=>x!==n);st.exc=st.exc.filter(x=>x!==n);
+  if(!on)st[mode]=[...st[mode],n].sort((a,b)=>a-b);
+  render();
+};
+
+/* ---------- 뽑기 진행 ---------- */
+const wait=ms=>new Promise(r=>{const t=setTimeout(r,ms);skip=()=>{clearTimeout(t);r()}});
+$("go").onclick=async()=>{
+  if(busy){busy="skip";skip&&skip();return}
+  const lines=drawLines(st.count,st.fix,st.exc,st.way,st.avoid),r=nextRound(),slots=[...$("tray").children];
+  if(st.anim&&!reduced){
+    busy=true;render();$("result").hidden=true;slots.forEach(s=>s.innerHTML="");
+    fillDrum(st.exc);stir=true;wake();$("stage").classList.add("drawing");
+    $("stage").scrollIntoView({behavior:"smooth",block:"nearest"});
+    await wait(900);
+    for(let i=0;i<6&&busy!=="skip";i++){
+      const n=lines[0].order[i];balls=balls.filter(b=>b.n!==n);
+      slots[i].innerHTML=ball(n,"roll b"+color(n));slots[i].firstChild.style.setProperty("--dx",(2.5-i)*54+"px");
+      await wait(620);
+    }
+    if(busy!=="skip")await wait(350);
+    stir=false;$("stage").classList.remove("drawing");busy=false;
+  }else{fillDrum([...st.exc,...lines[0].nums]);settle()}
+  balls=balls.filter(b=>!lines[0].nums.includes(b.n));
+  lines[0].nums.forEach((n,i)=>slots[i].innerHTML=ball(n));
+  $("stage").classList.add("blink");setTimeout(()=>$("stage").classList.remove("blink"),400);
+  result={round:r,games:lines.map(l=>l.nums),saved:false};
+  render();renderResult();
+  $("live").textContent=`${lines.length}줄을 뽑았어요. 첫 줄 ${lines[0].nums.join(", ")}`;
+  $("result").scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+};
+function slips(games,res){
+  let h="";for(let i=0;i<games.length;i+=5){h+='<div class="slip">';
+    games.slice(i,i+5).forEach((g,j)=>{const k=res?rankOf(g,res):0;
+      h+=`<div class="line ${k?"win":""}"><b>${LABEL[j]}</b><span class="balls">${g.map(n=>ball(n,res&&!res.numbers.includes(n)&&!(k===2&&n===res.bonus)?"miss":"")).join("")}</span>${res?`<em>${k?k+"등":""}</em>`:""}</div>`});
+    h+="</div>"}
+  return h;
+}
+function renderResult(){
+  const b=$("result");b.hidden=false;
+  b.innerHTML=`<div class="head"><h2>${result.round}회 번호 ${result.games.length}줄</h2><span class="muted">${won(result.games.length*PRICE)}</span></div>
+  <div class="acts"><button class="btn main wide" data-a="save" ${result.saved?"disabled":""}>${result.saved?"저장했어요":"저장하고 토요일에 당첨 확인"}</button>
+  <button class="btn" data-a="share">카톡으로 공유</button><button class="btn" data-a="copy">번호 복사</button></div>
+  <div style="margin-top:12px">${slips(result.games)}</div>`;
+}
+const linkText=()=>/^https?:/.test(location.protocol)?"\n\n"+location.origin+location.pathname:"";
+const numbersText=(r,games)=>`🦉🌻 ${r}회 로또 번호 (${dateText(r)} 추첨)\n`+games.map((g,i)=>(i%5?"":"\n")+LABEL[i%5]+"  "+g.join(", ")).join("\n")+linkText();
+$("result").onclick=e=>{
+  const a=e.target.dataset.a;if(!a)return;
+  if(a==="save"){
+    const all=tickets();all.push({id:Date.now(),round:result.round,games:result.games});
+    if(save("tickets",all)){result.saved=true;renderResult();toast("이 기기에 저장했어요. 추첨 후 당첨 확인에서 보세요")}
+    else toast("저장이 막혀 있어요. 번호 복사로 보관해 주세요");
+  }else if(a==="share")share(numbersText(result.round,result.games));
+  else copy(numbersText(result.round,result.games));
+};
+
+/* ---------- 공유 ---------- */
+async function copy(t,msg="복사했어요. 톡방에 붙여넣기 하세요"){
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch{
+    const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.append(a);a.select();
+    try{ok=document.execCommand("copy")}catch{}a.remove()}
+  toast(ok?msg:"복사가 막혀 있어요. 다른 브라우저에서 열어 주세요");
+}
+async function share(t){
+  if(navigator.share&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    try{await navigator.share({text:t});return}catch(e){if(e.name==="AbortError")return}
+  }
+  copy(t);
+}
+let toastT;
+function toast(m,act,fn){
+  const t=$("toast");t.textContent=m;
+  if(act){const b=document.createElement("button");b.textContent=act;b.onclick=()=>{t.hidden=true;fn()};t.append(b)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,act?6000:3000);
+}
+
+/* ---------- 당첨 확인 ---------- */
+const tickets=()=>{const a=load("tickets",[]);return Array.isArray(a)?a.filter(t=>t&&Number.isInteger(t.round)&&Array.isArray(t.games)&&t.games.length&&t.games.every(g=>isNums(g,6))):[]};
+const state={};           // 회차별 상태: loading | ready | fail
+function cached(r){const c=load("results",{})[r];return c&&isNums([...(c.numbers||[]),c.bonus],7)?c:null}
+function keep(r,v){const c=load("results",{});c[r]=v;save("results",c)}
+async function getResult(r,fresh){
+  const c=cached(r);if(c&&!c.manual&&!fresh){state[r]="ready";return}
+  if(state[r]==="loading")return;
+  state[r]="loading";renderMine();
+  for(const base of ["https://smok95.github.io/lotto/results/","https://raw.githubusercontent.com/smok95/lotto/main/results/"]){
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+    try{
+      const q=await fetch(base+r+".json",{signal:ac.signal,cache:"no-cache"});if(!q.ok)continue;
+      const d=await q.json();if(d.draw_no!==r||!isNums([...d.numbers,d.bonus_no],7))continue;
+      const prizes=(d.divisions||[]).slice(0,5).map(x=>Number(x.prize)||0);
+      keep(r,{numbers:d.numbers.slice().sort((a,b)=>a-b),bonus:d.bonus_no,prizes});state[r]="ready";renderMine();return;
+    }catch{}finally{clearTimeout(t)}
+  }
+  state[r]=cached(r)?"ready":"fail";renderMine();
+}
+const winRow=res=>`<div class="winrow">${res.numbers.map(n=>ball(n)).join("")}<span class="plus" aria-label="보너스">+</span>${ball(res.bonus)}</div>`;
+function tally(games,res){
+  const c=[0,0,0,0,0,0];games.forEach(g=>c[rankOf(g,res)]++);
+  const pay=[0,res.prizes?.[0]||0,res.prizes?.[1]||0,res.prizes?.[2]||0,50000,5000];
+  let sum=0,unknown=false;for(let k=1;k<=5;k++)if(c[k]){if(pay[k])sum+=c[k]*pay[k];else unknown=true}
+  const best=[1,2,3,4,5].find(k=>c[k])||0;
+  return {best,sum,unknown,text:[1,2,3,4,5].filter(k=>c[k]).map(k=>`${k}등 ${c[k]}줄`).join(", ")};
+}
+const money=t=>t.unknown?(t.sum?won(t.sum)+" + 상위 당첨금":"당첨금은 동행복권에서 확인"):won(t.sum);
+const manualForm=r=>`<p class="muted" style="margin-top:12px">당첨번호를 불러오지 못했어요. 추첨 직후라면 조금 뒤에 다시 눌러 주세요. 직접 입력해도 돼요.</p>
+  <form data-manual="${r}"><div class="manual">${[1,2,3,4,5,6,"보너스"].map(x=>`<label>${x}<input inputmode="numeric" maxlength="2" autocomplete="off" aria-label="${x==="보너스"?"보너스 번호":"당첨번호 "+x}"></label>`).join("")}</div>
+  <div class="acts"><button type="button" class="btn" data-a="retry" data-r="${r}">다시 불러오기</button><button class="btn main">이 번호로 확인</button></div></form>`;
+function renderMine(){
+  if($("v-mine").hidden)return;
+  const last=lastDrawn(),lr=cached(last);
+  $("latest").innerHTML=`<h2>${last}회 당첨번호</h2><p class="muted">${dateText(last)} 추첨</p>`+
+    (lr?winRow(lr)+(lr.prizes?.[0]?`<p>1등 한 명당 <b>${won(lr.prizes[0])}</b></p>`:""):state[last]==="fail"?manualForm(last):'<p style="margin-top:12px">불러오는 중이에요</p>');
+  const by={};tickets().forEach(t=>(by[t.round]??=[]).push(t));
+  const rs=Object.keys(by).map(Number).sort((a,b)=>b-a);
+  if(!rs.length){$("rounds").innerHTML=`<div class="panel"><h2>저장한 번호가 없어요</h2><p class="muted" style="margin:4px 0 12px">번호를 뽑고 저장하면, 추첨이 끝난 뒤 여기서 몇 등인지 바로 보여드려요.</p><button class="btn main" style="width:100%" data-a="todraw">번호 뽑으러 가기</button></div>`;return}
+  $("rounds").innerHTML=rs.map(r=>{
+    const games=by[r].flatMap(t=>t.games),drawn=drawAt(r)<=Date.now(),res=drawn?cached(r):null;
+    let top="";
+    if(!drawn)top=`<div class="verdict"><strong>${dateText(r)} 추첨을 기다리는 중</strong><p>토요일 저녁 8시 35분쯤 추첨해요.</p></div>`;
+    else if(res){const t=tally(games,res);
+      top=(r!==last?winRow(res):"")+(t.best?`<div class="verdict good"><strong>${t.text} 당첨!</strong><p>${t.unknown?money(t):"모두 "+money(t)+" (세금 떼기 전)"}</p></div>
+        <div class="acts"><button class="btn main wide" data-a="brag" data-r="${r}">단톡방에 당첨 소식 알리기</button></div>${t.best<=3?'<p class="muted" style="margin-top:8px">큰 금액이에요. 오픈톡방에는 모르는 사람도 있을 수 있으니, 복권 사진이나 QR코드는 올리지 마세요.</p>':""}`
+        :`<div class="verdict"><strong>아쉽지만 이번엔 꽝이에요</strong><p>다음 주에 금부엉이가 다시 뽑아 드릴게요.</p></div>`);
+    }else top=state[r]==="fail"?(r===last?'<p class="muted" style="margin-top:8px">위에서 당첨번호를 입력하면 결과가 나와요.</p>':manualForm(r)):'<p style="margin-top:12px">당첨번호를 불러오는 중이에요</p>';
+    return `<div class="panel"><div class="head"><h2>${r}회 내 번호</h2><span class="muted">${games.length}줄, ${won(games.length*PRICE)}</span></div>
+      ${games.length>MAX?'<p class="err">저장한 번호가 1인 구매 한도 10만원을 넘었어요.</p>':""}${top}
+      ${by[r].map(t=>`<div style="margin-top:14px">${slips(t.games,res)}<div class="acts"><button class="btn" data-a="recopy" data-id="${t.id}">번호 복사</button><button class="btn" data-a="del" data-id="${t.id}">삭제</button></div></div>`).join("")}</div>`;
+  }).join("");
+}
+$("v-mine").onclick=e=>{
+  const {a,r,id}=e.target.dataset;if(!a)return;
+  if(a==="todraw")tab("draw");
+  if(a==="retry"){delete state[r];getResult(+r,true)}
+  if(a==="recopy"){const t=tickets().find(t=>t.id==id);if(t)copy(numbersText(t.round,t.games))}
+  if(a==="del"){const all=tickets();save("tickets",all.filter(t=>t.id!=id));renderMine();toast("삭제했어요","되돌리기",()=>{save("tickets",all);renderMine()})}
+  if(a==="brag"){
+    const res=cached(r),g=tickets().filter(t=>t.round==r).flatMap(t=>t.games),t=tally(g,res);
+    share(`🎉🦉 ${r}회 로또 ${t.text} 당첨!\n\n`+g.filter(x=>rankOf(x,res)).map(x=>`${rankOf(x,res)}등  ${x.join(", ")}`).join("\n")+`\n\n당첨번호  ${res.numbers.join(", ")} + ${res.bonus}`+(t.unknown?"":`\n당첨금  ${won(t.sum)}`)+linkText());
+  }
+};
+$("v-mine").addEventListener("submit",e=>{
+  e.preventDefault();const v=[...e.target.querySelectorAll("input")].map(i=>Number(i.value));
+  if(!isNums(v,7))return toast("1부터 45까지, 서로 다른 번호 7개를 입력해 주세요");
+  const r=+e.target.dataset.manual;keep(r,{numbers:v.slice(0,6).sort((a,b)=>a-b),bonus:v[6],manual:true});state[r]="ready";renderMine();celebrate();
+});
+let partied=false;
+function celebrate(){
+  if(partied||reduced)return;
+  if(!tickets().some(t=>{const c=cached(t.round);return c&&drawAt(t.round)<=Date.now()&&t.games.some(g=>rankOf(g,c))}))return;
+  partied=true;for(let i=0;i<36;i++){const p=document.createElement("i");p.className="petal";p.style.cssText=`left:${Math.random()*100}%;--x:${Math.random()*120-60}px;--r:${Math.random()*900-450}deg;animation-duration:${2.2+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;p.onanimationend=()=>p.remove();document.body.append(p)}
+}
+async function openMine(){
+  renderMine();const last=lastDrawn();
+  await Promise.all([...new Set([last,...tickets().map(t=>t.round).filter(r=>r<=last)])].map(r=>getResult(r)));
+  renderMine();celebrate();
+}
+
+/* ---------- 화면 전환 ---------- */
+function tab(w){for(const k of ["draw","mine"]){$("v-"+k).hidden=k!==w;$("t-"+k).setAttribute("aria-selected",k===w)}scrollTo(0,0);w==="mine"?openMine():paint()}
+$("t-draw").onclick=()=>tab("draw");$("t-mine").onclick=()=>tab("mine");
+if(/KAKAOTALK/i.test(navigator.userAgent)&&/^https?:/.test(location.protocol)){$("kakao").hidden=false;$("kakaoOut").href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)}
+$("next").textContent=(r=>`${r}회, ${dateText(r)} 토요일 추첨`)(nextRound());
+addEventListener("resize",paint);
+fillDrum(st.exc);settle();render();renderStats();
+</script>
+</body>
+</html>
